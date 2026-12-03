@@ -11,27 +11,26 @@ public class BankFinder {
 
     private static final String URL = "https://ewib.nbp.pl/plewibnra?dokNazwa=plewibnra.txt";
 
-    // Downloads the file from NBP and returns its content as text
     public static String downloadFile(String url) throws Exception {
         HttpClient client = HttpClient.newHttpClient();
         HttpRequest request = HttpRequest.newBuilder(URI.create(url)).GET().build();
         HttpResponse<byte[]> response = client.send(request, HttpResponse.BodyHandlers.ofByteArray());
-        // The NBP file uses the old Central European encoding CP852
+
         return new String(response.body(), Charset.forName("IBM852"));
     }
 
-    // Builds a map: abbreviated bank number -> bank name
+
     public static Map<String, String> parseBanks(String text) {
         Map<String, String> banks = new HashMap<>();
-        for (String line : text.split("\\R")) {          // \R = any line ending
-            String[] fields = line.split("\t");           // columns are separated by tabs
+        for (String line : text.split("\\R")) {     
+            String[] fields = line.split("\t");      
             if (fields.length < 2) {
-                continue;                                 // skip empty / broken lines
+                continue;                            
             }
-            String number = fields[0].trim();             // e.g. "102"
-            String name = fields[1].trim();               // bank name without extra spaces
+            String number = fields[0].trim();    
+            String name = fields[1].trim();            
             if (number.matches("\\d+") && !banks.containsKey(number)) {
-                banks.put(number, name);                  // keep the first occurrence only
+                banks.put(number, name);                 
             }
         }
         return banks;
